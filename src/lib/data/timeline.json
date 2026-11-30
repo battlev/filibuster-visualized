@@ -1,0 +1,54 @@
+[
+	{
+		"id": 1,
+		"year": 1806,
+		"description": "Removal of previous question motion",
+		"isDataset": true,
+		"dataType": "noteworthy filibusters",
+		"height": 230
+	},
+	{
+		"id": 2,
+		"year": 1917,
+		"description": "Adoption of cloture rule",
+		"isDataset": true,
+		"dataType": "clotures",
+		"height": 190
+	},
+	{
+		"id": 3,
+		"year": 1972,
+		"description": "Introduction of two-track system",
+		"isDataset": false,
+		"height": 230
+	},
+	{
+		"id": 4,
+		"year": 1975,
+		"description": "Reduction of cloture vote threshold",
+		"isDataset": false,
+		"height": 190
+	},
+	{
+		"id": 5,
+		"year": 2007,
+		"description": "Notice of Intent requirement",
+		"isDataset": true,
+		"dataType": "notices",
+		"height": 270
+	},
+	{
+		"id": 7,
+		"year": 2013,
+		"description": "Nuclear option for some nominees",
+		"isDataset": false,
+		"height": 230
+	},
+	{
+		"id": 8,
+		"year": 2017,
+		"description": "Expansion of nuclear option",
+		"isDataset": false,
+		"height": 190
+	}
+]

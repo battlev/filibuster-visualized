@@ -1,6 +1,4 @@
 <div class="legend" role="group" aria-label="Cloture legend">
-	<!-- TODO: legend items -->
-	Cloture legend
 </div>
 
 <style>

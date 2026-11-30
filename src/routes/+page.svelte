@@ -16,7 +16,7 @@
 </script>
 
 <svelte:head>
-	<title>Home</title>
+	<title>The Filibuster Visualized</title>
 	<meta name="description" content="Svelte demo app" />
 </svelte:head>
 
@@ -35,7 +35,7 @@
 {/if}
 
 <style>
-	header {
+	:global(header) {
 		display: flex;
 		flex-direction: column;
 		justify-content: space-between;

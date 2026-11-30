@@ -63,8 +63,6 @@ function update(data) {
   failedPath.datum(data).attr('d', lineFailed).style('display', showFailed ? null : 'none');
   filedDot.style('display', showFiled ? null : 'none');
   failedDot.style('display', showFailed ? null : 'none');
-  d3.select('#filed-key').style('display', showFiled ? null : 'none');
-  d3.select('#failed-key').style('display', showFailed ? null : 'none');
   hover.style('display', 'none');
   tooltip.property('hidden', true);
 }

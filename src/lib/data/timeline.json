@@ -5,7 +5,8 @@
 		"description": "Removal of previous question motion",
 		"isDataset": true,
 		"dataType": "noteworthy filibusters",
-		"height": 230
+		"height": 230,
+		"details": "At the suggestion of outgoing Vice President Aaron Burr, the Senate abolished the previous question motion, a rule that allowed a simple majority to end debate on a bill. Scholars suggest this was an accidental step toward the filibuster, as it left the body without a means to end debate."
 	},
 	{
 		"id": 2,
@@ -13,21 +14,24 @@
 		"description": "Adoption of cloture rule",
 		"isDataset": true,
 		"dataType": "clotures",
-		"height": 190
+		"height": 190,
+		"details": "In response to the Armed Ship bill filibuster, the Senate adopted its first cloture rule. A two-thirds supermajority of \"present and voting\" Senators could vote to end debate on a bill. The rule placed a higher threshold on ending debate than the simple majority required to pass legislation or confirm a nominee, a hallmark of the modern filibuster."
 	},
 	{
 		"id": 3,
 		"year": 1972,
 		"description": "Introduction of two-track system",
 		"isDataset": false,
-		"height": 230
+		"height": 230,
+		"details": "Following a series of filibusters surrounding civil rights legislation, the Senate adopted a two-track scheduling system. The body splits its daily session between disputed and undisputed activity. Because of this reform, a filibuster no longer blocks all other Senate business."
 	},
 	{
 		"id": 4,
 		"year": 1975,
 		"description": "Reduction of cloture vote threshold",
 		"isDataset": false,
-		"height": 190
+		"height": 190,
+		"details": "The Senate reduced its cloture threshold from two-thirds of Senators \"present and voting\" to three-fifths of all Senators \"duly chosen and sworn\", which places the supermajority to end debate at exactly 60 votes. This threshold remains in effect today."
 	},
 	{
 		"id": 5,
@@ -35,20 +39,23 @@
 		"description": "Notice of Intent requirement",
 		"isDataset": true,
 		"dataType": "notices",
-		"height": 270
+		"height": 270,
+		"details": "The Senate adopted a rule requiring Senators to give public notice of their intent to object to unanimous consent agreements. This rule was intended to end the practice of \"secret holds,\" where Senators could anonymously impose barriers on the legislative process by simply notifying their party leader of their intent to object."
 	},
 	{
 		"id": 7,
 		"year": 2013,
 		"description": "Nuclear option for some nominees",
 		"isDataset": false,
-		"height": 230
+		"height": 230,
+		"details": "In response to Republican opposition to presidentialnominees, Senate Democrats led invoked the \"nuclear option,\" a rule allowing a simple majority to end debate, for executive and judicial nominees, excluding the Supreme Court."
 	},
 	{
 		"id": 8,
 		"year": 2017,
 		"description": "Expansion of nuclear option",
 		"isDataset": false,
-		"height": 190
+		"height": 190,
+		"details": "Under Republican control, the Senate expanded the nuclear option to include Supreme Court nominees. A simple majority can now end debate on all nominations."
 	}
 ]

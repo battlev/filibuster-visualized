@@ -131,17 +131,17 @@ d3.csv("Senate All Night Sessions - Cleaned with Parties.csv", d => ({
         Mixed: "purple"
     };
 
-    const detailsPrompt = d3.select("#details-prompt");
-    const detailsContent = d3.select("#details-content");
-
-    const showSessionDetails = d => {
-        detailsPrompt.attr("hidden", true);
-        detailsContent.attr("hidden", null);
-        detailsContent.select("#detail-subject").text(d.Subject || "Unknown");
-        detailsContent.select("#detail-type").text(d.Type || "Unknown");
-        detailsContent.select("#detail-date").text(d["Start date"] || "Unknown");
-        detailsContent.select("#detail-duration").text(formatDuration(d.duration));
-        detailsContent.select("#detail-party").text(d["Responsible Party"] || "Unknown");
+    const sendSessionDetails = d => {
+        window.parent.postMessage({
+            type: "noteworthy-session-selected",
+            session: {
+                subject: d.Subject || "Unknown",
+                type: d.Type || "Unknown",
+                date: d["Start date"] || "Unknown",
+                duration: formatDuration(d.duration),
+                party: d["Responsible Party"] || "Unknown"
+            }
+        }, window.location.origin);
     };
 
     const points = chart.selectAll(".session-point")
@@ -159,7 +159,7 @@ d3.csv("Senate All Night Sessions - Cleaned with Parties.csv", d => ({
         .attr("fill", d => partyColors[d["Responsible Party"]] || "#999");
 
     const selectSessionPoint = function(event, d) {
-        showSessionDetails(d);
+        sendSessionDetails(d);
         points
             .classed("selected", false)
             .attr("aria-pressed", "false");
@@ -176,51 +176,6 @@ d3.csv("Senate All Night Sessions - Cleaned with Parties.csv", d => ({
                 selectSessionPoint.call(this, event, d);
             }
         });
-    
-        //legend stuff 
-    const legendSymbol = d3.symbol().size(64);
-    const legendX = innerWidth - 250;
-    const partyLegend = chart.append("g")
-        .attr("class", "chart-legend party-legend")
-        .attr("transform", `translate(${legendX}, 0)`);
-    const partyItems = partyLegend.selectAll("g")
-        .data([
-            { label: "Democrat", color: partyColors.Democrat, x: 0 },
-            { label: "Republican", color: partyColors.Republican, x: 88 },
-            { label: "Mixed", color: partyColors.Mixed, x: 179 }
-        ])
-        .join("g")
-        .attr("transform", d => `translate(${d.x}, 0)`);
-
-    partyItems.append("path")
-        .attr("d", legendSymbol.type(d3.symbolCircle))
-        .attr("fill", d => d.color);
-    partyItems.append("text")
-        .attr("x", 10)
-        .attr("y", 4)
-        .text(d => d.label);
-
-    const typeLegend = chart.append("g")
-        .attr("class", "chart-legend type-legend")
-        .attr("transform", `translate(${legendX}, -25)`);
-
-    typeLegend.append("path")
-        .attr("d", legendSymbol.type(d3.symbolCircle))
-        .attr("fill", "#666");
-    typeLegend.append("text")
-        .attr("x", 10)
-        .attr("y", 4)
-        .text("Filibuster");
-
-    typeLegend.append("path")
-        .attr("transform", "translate(95, 0)")
-        .attr("d", legendSymbol.type(d3.symbolTriangle))
-        .attr("fill", "#666");
-    typeLegend.append("text")
-        .attr("x", 105)
-        .attr("y", 4)
-        .text("Protest Speech");
-
     // X axis label
     chart.append("text")
         .attr("x", innerWidth / 2)

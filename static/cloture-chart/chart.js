@@ -82,7 +82,33 @@ d3.csv('senate_cloture_by_congress.csv', d => ({
     view = this.dataset.view;
     d3.selectAll('button[data-view]').classed('selected', false);
     d3.select(this).classed('selected', true);
-    update(data);
+
+    const showPolicy = view === 'policy';
+
+    d3.select('#graph').property('hidden', showPolicy);
+    d3.select('#policy-view').property('hidden', !showPolicy);
+
+    d3.select('#line-legend').property('hidden', showPolicy);
+    d3.select('#filed-key').property('hidden', view === 'failed');
+    d3.select('#failed-key').property('hidden', view === 'filed');
+
+    d3.selectAll('.line-note').property('hidden', showPolicy);
+
+    d3.select('#chart-title').text(
+      showPolicy
+        ? 'Legislative Cloture Votes by Policy Area'
+        : 'Senate Cloture Motions Over Time'
+    );
+
+    d3.select('#chart-description').text(
+      showPolicy
+        ? 'Distribution of legislative cloture votes across policy areas, by Congress (1917–2026).'
+        : 'Number of cloture motions filed and failed cloture votes, by Congress (1917–2026).'
+    );
+
+    if (!showPolicy) {
+      update(data);
+    }
   });
 
   const bisect = d3.bisector(d => d.start_year).center;

@@ -29,7 +29,7 @@
 			<ClotureDescription />
 		{/if}
 	</div>
-	<div id="control-bar">
+	<div id="control-bar" hidden={dataType === 'clotures'}>
 		{#if dataType == 'notices'}
 			<NoticesLegend selected={selectedParty} onToggle={toggleParty} />
 		{:else if dataType == 'noteworthy filibusters'}
@@ -77,6 +77,10 @@
 	#control-bar {
 		grid-area: control;
 		min-height: 2rem;
+	}
+
+	#control-bar[hidden] {
+		display: none;
 	}
 
 	#viz {

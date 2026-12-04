@@ -14,6 +14,6 @@
 
 <style>
 	#title {
-		padding-bottom: 10rem; /* space above the timeline */
+		padding-bottom: 0;
 	}
 </style>

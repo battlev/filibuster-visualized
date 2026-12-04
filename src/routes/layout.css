@@ -14,23 +14,27 @@
 
 :root {
 	--font-body: 'Grostek Regular', sans-serif;
+	--font-body-bold: 'Grostek Bold', sans-serif;
 	--font-heading: 'Grostek Bold', sans-serif;
 	--color-bg: #fdfdfd;
 	--color-text: hsl(222, 17%, 31%);
 	--color-text-light: hsl(0, 0%, 100%);
 	--color-heading: hsl(223, 89%, 7%);
-	--color-theme-1: #7b9c06;
+	--color-theme-1: #c46f07;
 	--color-theme-1-dark: #566d04;
 	--color-theme-1-darker: hsl(73, 93%, 10%);
+	--color-dimmed: hsl(240, 1%, 51%);
+	--color-chart-label: hsl(220, 4%, 48%);
 	font-family: var(--font-body);
 	color: var(--color-text);
+	color-scheme: light only;
 }
 
 body {
 	min-height: 100vh;
 	margin: 0;
 	background-attachment: fixed;
-	background-color: var(--color-bg);
+	background-color: var(--color-text-light);
 	/* background-image: url(../lib/images/redox-01.png); */
 	background-size: contain;
 }
@@ -68,13 +72,14 @@ p {
 }
 
 a {
-	color: var(--color-theme-1-dark);
+	color: var(--color-heading);
 	text-decoration: underline;
+	text-decoration-color: var(--color-heading);
 }
 
-a:hover {
+/* a:hover {
 	text-decoration-thickness: 2px;
-}
+} */
 
 .text-column {
 	display: flex;
@@ -92,18 +97,16 @@ button {
 }
 
 .popover-content {
-	z-index: 10;
+	z-index: 2;
 	box-sizing: border-box;
-	width: min(35rem, calc(100vw - 2rem));
+	width: min(50ch, calc(100vw - 2rem));
 	padding: .5rem;
-	border: 1.5px solid var(--color-theme-1);
-	border-top: 3px solid var(--color-theme-1);
+	border: 2px solid var(--color-theme-1);
 	border-radius: 3px;
-	background-color: var(--color-theme-1-darker);
-	box-shadow: 1px 2px 4px rgb(0 0 0 / 20%);
+	background-color: var(--color-heading);
 	color: var(--color-text-light);
 	font-family: var(--font-body);
-	font-size: 1.1rem;
+	font-size: 1.10rem;
 	line-height: 1.4;
 }
 

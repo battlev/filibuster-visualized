@@ -11,10 +11,15 @@
 	import type { Party } from './parties';
 	import type { NoteworthySession } from './noteworthy-session';
 
+	import type { Control, GroupBy, Notice, Party } from './notices';
+
 	let { dataType }: { dataType: string } = $props();
 
 	let selectedParty = $state<Party | null>(null);
 	let selectedSession = $state<NoteworthySession | null>(null);
+	let bandControl = $state<Control>('senate');
+	let groupBy = $state<GroupBy>('all');
+	let hoveredNotice = $state<Notice | null>(null);
 
 	function toggleParty(party: Party) {
 		selectedParty = selectedParty === party ? null : party;
@@ -41,7 +46,14 @@
 	</div>
 	<div id="control-bar">
 		{#if dataType == 'notices'}
-			<NoticesLegend selected={selectedParty} onToggle={toggleParty} />
+			<NoticesLegend
+				selected={selectedParty}
+				onToggle={toggleParty}
+				{bandControl}
+				{groupBy}
+				onBandControlChange={(value) => (bandControl = value)}
+				onGroupByChange={(value) => (groupBy = value)}
+			/>
 		{:else if dataType == 'noteworthy filibusters'}
 			<NoteworthyLegend />
 		{:else if dataType == 'clotures'}
@@ -50,7 +62,12 @@
 	</div>
 	<div id="viz">
 		{#if dataType == 'notices'}
-			<NoticesView selected={selectedParty} />
+			<NoticesView
+				selected={selectedParty}
+				{bandControl}
+				{groupBy}
+				onHover={(notice) => (hoveredNotice = notice)}
+			/>
 		{:else if dataType == 'noteworthy filibusters'}
 			<NoteworthyView onSessionSelect={selectNoteworthySession} />
 		{:else if dataType == 'clotures'}
@@ -85,30 +102,36 @@
 <style>
 	#data-view {
 		display: grid;
-		grid-template-columns: 3fr 1fr;
-		grid-template-rows: auto auto 1fr;
+		flex: 1;
+		min-width: 60rem;
+		width: calc(100% - 4%);
+		box-sizing: border-box;
+		padding-bottom: 0.5rem;
+		grid-template-columns: minmax(0, 4fr) minmax(0, 1fr);
+		grid-template-rows: auto auto minmax(28rem, 1fr);
 		grid-template-areas:
 			'intro intro'
 			'control control'
-			'viz popup';
-		gap: 1rem;
+			'viz viz';
+		gap: 0.5rem;
 		margin: 0 2%;
-		padding-top: 1rem;
+		padding-top: 0;
 	}
 
 	#data-intro {
 		grid-area: intro;
-		min-height: 4rem;
+		min-height: 0;
+		margin-bottom: 0.3rem;
 		:global(p) {
-			margin: 0;
 			font-family: var(--font-body);
-			font-size: 1.1rem;
+			font-size: 1.2rem;
+			line-height: 1.4;
 		}
 	}
 
 	#control-bar {
 		grid-area: control;
-		min-height: 2rem;
+		min-height: 0;
 	}
 
 	#viz {
@@ -116,12 +139,7 @@
 		display: flex;
 		flex-direction: column;
 		min-width: 0;
-		min-height: 60vh;
-	}
-
-	#popup {
-		grid-area: popup;
-		min-height: 60vh;
+		min-height: 0;
 	}
 
 	.session-details {
@@ -190,10 +208,10 @@
 		border-bottom: 0;
 	}
 
+/* 
 	#data-intro,
 	#control-bar,
-	#viz,
-	#popup {
+	#viz{
 		border: 1px dashed hsl(222, 17%, 31%);
-	}
+	} */
 </style>

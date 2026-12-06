@@ -6,13 +6,13 @@
 </script>
 
 <p>
-	In 2007, the Senate passed <a href="https://www.congress.gov/bill/110th-congress/senate-bill/1">
-		legislation
-	</a>
+	In 2007, the Senate <a href="https://www.congress.gov/bill/110th-congress/senate-bill/1">
+		passed
+	</a> legislation
 	requiring Senators to publicly file a Notice of Intent to Object within six calendar days of a floor
 	objection. The Notice Dataset charts every notice filed in the Congressional Record since then.
-	<button bind:this={customAnchor} onclick={() => (isOpen = isOpen ? false : true)}>
-		What is a notice and why does it matter?
+	<button class="link-button" bind:this={customAnchor} onclick={() => (isOpen = isOpen ? false : true)}>
+		Why do notices matter?
 	</button>
 </p>
 
@@ -34,31 +34,3 @@
 		</p>
 	</Popover.Content>
 </Popover.Root>
-
-<style>
-	
-	:global(.popover-content) > p {
-		color: var(--color-text-light);
-		font-size: inherit;
-		line-height: inherit;
-		margin: 0;
-	}
-
-	:global(.popover-overlay) {
-		z-index: 1;
-		position: fixed;
-		inset: 0;
-		background: rgba(0, 0, 0, 0.4)	
-	}
-
-	button {
-		margin-left: 0.25rem;
-		padding: 0;
-		border: none;
-		background-color: transparent;
-		color: var(--color-theme-1);
-		font-family: var(--font-body);
-		cursor: pointer;
-		text-decoration: underline;
-	}
-</style>

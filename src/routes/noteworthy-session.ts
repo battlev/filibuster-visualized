@@ -3,8 +3,22 @@ export type NoteworthySession = {
 	type: string;
 	date: string;
 	duration: string;
-	party: string;
+	billTypeAndNumber: string;
+	congressTerm: string;
+	responsibleParty: string;
+	usSenateNotes: string;
 };
+
+export type NoteworthyAreaAnnotation = 'none' | 'senate' | 'executive' | 'house';
+export type NoteworthyChartView = 'none' | 'year' | 'duration';
+
+export function isNoteworthyAreaAnnotation(value: unknown): value is NoteworthyAreaAnnotation {
+	return value === 'none' || value === 'senate' || value === 'executive' || value === 'house';
+}
+
+export function isNoteworthyChartView(value: unknown): value is NoteworthyChartView {
+	return value === 'none' || value === 'year' || value === 'duration';
+}
 
 type NoteworthySessionMessage = {
 	type: 'noteworthy-session-selected';
@@ -24,6 +38,9 @@ export function isNoteworthySessionMessage(value: unknown): value is NoteworthyS
 		typeof session.type === 'string' &&
 		typeof session.date === 'string' &&
 		typeof session.duration === 'string' &&
-		typeof session.party === 'string'
+		typeof session.billTypeAndNumber === 'string' &&
+		typeof session.congressTerm === 'string' &&
+		typeof session.responsibleParty === 'string' &&
+		typeof session.usSenateNotes === 'string'
 	);
 }

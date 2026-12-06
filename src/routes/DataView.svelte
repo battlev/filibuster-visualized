@@ -8,8 +8,11 @@
 	import ClotureLegend from './ClotureLegend.svelte';
 	import ClotureDescription from './ClotureDescription.svelte';
 	import NoticesDescription from './NoticesDescription.svelte';
-	import type { Party } from './parties';
-	import type { NoteworthySession } from './noteworthy-session';
+	import type {
+		NoteworthyAreaAnnotation,
+		NoteworthyChartView,
+		NoteworthySession
+	} from './noteworthy-session';
 
 	import type { Control, GroupBy, Notice, Party } from './notices';
 
@@ -17,6 +20,8 @@
 
 	let selectedParty = $state<Party | null>(null);
 	let selectedSession = $state<NoteworthySession | null>(null);
+	let noteworthyAreaAnnotation = $state<NoteworthyAreaAnnotation>('senate');
+	let noteworthyChartView = $state<NoteworthyChartView>('none');
 	let bandControl = $state<Control>('senate');
 	let groupBy = $state<GroupBy>('all');
 	let hoveredNotice = $state<Notice | null>(null);
@@ -34,7 +39,7 @@
 	});
 </script>
 
-<section id="data-view">
+<section id="data-view" class:noteworthy={dataType === 'noteworthy filibusters'}>
 	<div id="data-intro">
 		{#if dataType == 'notices'}
 			<NoticesDescription />
@@ -55,7 +60,16 @@
 				onGroupByChange={(value) => (groupBy = value)}
 			/>
 		{:else if dataType == 'noteworthy filibusters'}
-			<NoteworthyLegend />
+			<NoteworthyLegend
+				areaAnnotation={noteworthyAreaAnnotation}
+				chartView={noteworthyChartView}
+				onAreaAnnotationChange={(value) => {
+					noteworthyAreaAnnotation = value;
+				}}
+				onChartViewChange={(value) => {
+					noteworthyChartView = value;
+				}}
+			/>
 		{:else if dataType == 'clotures'}
 			<ClotureLegend />
 		{/if}
@@ -69,13 +83,17 @@
 				onHover={(notice) => (hoveredNotice = notice)}
 			/>
 		{:else if dataType == 'noteworthy filibusters'}
-			<NoteworthyView onSessionSelect={selectNoteworthySession} />
+			<NoteworthyView
+				areaAnnotation={noteworthyAreaAnnotation}
+				chartView={noteworthyChartView}
+				onSessionSelect={selectNoteworthySession}
+			/>
 		{:else if dataType == 'clotures'}
 			<ClotureView />
 		{/if}
 	</div>
-	<aside id="popup">
-		{#if dataType === 'noteworthy filibusters'}
+	{#if dataType === 'noteworthy filibusters'}
+		<aside id="popup">
 			<section class="session-details" aria-live="polite">
 				<h2>Session details</h2>
 				{#if selectedSession}
@@ -88,15 +106,21 @@
 						<dd>{selectedSession.date}</dd>
 						<dt>Duration</dt>
 						<dd>{selectedSession.duration}</dd>
-						<dt>Party</dt>
-						<dd>{selectedSession.party}</dd>
+						<dt>Responsible Party</dt>
+						<dd>{selectedSession.responsibleParty}</dd>
+						<dt>Bill Type and Number</dt>
+						<dd>{selectedSession.billTypeAndNumber}</dd>
+						<dt>Congress Term</dt>
+						<dd>{selectedSession.congressTerm}</dd>
+						<dt>Notes from U.S. Senate</dt>
+						<dd>{selectedSession.usSenateNotes}</dd>
 					</dl>
 				{:else}
 					<p>Click a point to view its information.</p>
 				{/if}
 			</section>
-		{/if}
-	</aside>
+		</aside>
+	{/if}
 </section>
 
 <style>
@@ -116,6 +140,15 @@
 		gap: 0.5rem;
 		margin: 0 2%;
 		padding-top: 0;
+	}
+
+	#data-view.noteworthy {
+		grid-template-rows: auto auto minmax(28rem, 1fr) auto;
+		grid-template-areas:
+			'intro intro'
+			'control control'
+			'viz viz'
+			'popup popup';
 	}
 
 	#data-intro {
@@ -140,6 +173,15 @@
 		flex-direction: column;
 		min-width: 0;
 		min-height: 0;
+	}
+
+	#popup {
+		grid-area: popup;
+		min-width: 0;
+		position: relative;
+		left: 50%;
+		width: 100vw;
+		transform: translateX(-50%);
 	}
 
 	.session-details {

@@ -3,7 +3,9 @@
 	import { scale } from 'svelte/transition';
 	import * as d3 from 'd3';
 
-	import { bandColor, dotColor, type Notice, type Party } from './notices';
+	import MajorityBands from './MajorityBands.svelte';
+	import { dotColor, type Notice } from './notices';
+	import type { Party } from './shared';
 
 	type Dot = Notice & { key: number; stack: number };
 
@@ -12,7 +14,6 @@
 		congresses,
 		majorities,
 		maxStack,
-		title,
 		axisTitle = true,
 		selected,
 		hovered = null,
@@ -22,7 +23,6 @@
 		congresses: number[];
 		majorities: Map<number, Party>;
 		maxStack: number;
-		title?: string;
 		axisTitle?: boolean;
 		selected: Party | null;
 		hovered?: Notice | null;
@@ -101,7 +101,6 @@
 </script>
 
 <div class="notices">
-	{#if title}<h3>{title}</h3>{/if}
 	<div class="plot" bind:clientWidth={width} bind:clientHeight={height}>
 		{#if width && height}
 			<svg
@@ -111,16 +110,15 @@
 				role="img"
 				aria-label="Dot plot of notices by congressional term"
 			>
-				<!-- majority-colored band per congress -->
+				<MajorityBands
+					{congresses}
+					{majorities}
+					left={(c) => x(c) ?? 0}
+					width={x.bandwidth()}
+					top={margin.top}
+					height={plotHeight}
+				/>
 				{#each congresses as congress (congress)}
-					<rect
-						class="band"
-						x={x(congress)}
-						y={margin.top}
-						width={x.bandwidth()}
-						height={plotHeight}
-						fill={bandColor[majorities.get(congress)!]}
-					/>
 					<line
 						class="grid"
 						x1={centerX(congress)}
@@ -167,13 +165,6 @@
 		min-height: 0;
 	}
 
-	h3 {
-		margin: 0 0 0.25rem;
-		font-family: 'Grostek Bold';
-		font-size: 0.95rem;
-		color: var(--color-heading);
-	}
-
 	.plot {
 		flex: 1;
 		position: relative;
@@ -209,9 +200,5 @@
 
 	.dot {
 		transition: fill 0.2s ease;
-	}
-
-	.band {
-		transition: fill 0.35s ease;
 	}
 </style>

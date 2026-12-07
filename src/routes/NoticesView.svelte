@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import * as d3 from 'd3';
+	import { asset } from '$app/paths';
 
 	import NoticesChart from './NoticesChart.svelte';
 	import SubplotGrid from './SubplotGrid.svelte';
@@ -49,7 +50,7 @@
 	}
 
 	onMount(() => {
-		d3.csv('/notices.csv', parseNotice)
+		d3.csv(asset('notices.csv'), parseNotice)
 			.then((rows) => {
 				notices = rows;
 				onAreas?.(countAreas(rows.filter((n) => n.bill === 'legislation')));

@@ -8,6 +8,11 @@
 	</div>
 
 	<div class="legend-item">
+		<span class="line green"></span>
+		<span>Cloture Invoked</span>
+	</div>
+
+	<div class="legend-item">
 		<span class="line red"></span>
 		<span>Failed Cloture Votes</span>
 	</div>
@@ -37,6 +42,10 @@
 
 	.blue {
 		background-color: steelblue;
+	}
+
+	.green {
+		background-color: seagreen;
 	}
 
 	.red {

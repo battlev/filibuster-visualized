@@ -48,6 +48,7 @@ svg { display: block; width: 100%; height: auto; }
 .grid path { display: none; }
 .series { fill: none; stroke-width: 2.5; }
 .filed { stroke: steelblue; }
+.invoked { stroke: seagreen; }
 .failed { stroke: firebrick; }
 .hover-line { stroke: #888; stroke-dasharray: 4 4; }
 

@@ -22,14 +22,16 @@ g.append('text').attr('class', 'axis-label')
 g.append('text').attr('class', 'axis-label')
   .attr('x', -chartHeight / 2).attr('y', -45)
   .attr('transform', 'rotate(-90)').attr('text-anchor', 'middle')
-  .text('Number');
+  .text('Number of Clotures');
 
 const filedPath = g.append('path').attr('class', 'series filed');
+const invokedPath = g.append('path').attr('class', 'series invoked');
 const failedPath = g.append('path').attr('class', 'series failed');
 
 const hover = g.append('g').style('display', 'none');
 hover.append('line').attr('class', 'hover-line').attr('y1', 0).attr('y2', chartHeight);
 const filedDot = hover.append('circle').attr('r', 5).attr('fill', 'steelblue');
+const invokedDot = hover.append('circle').attr('r', 5).attr('fill', 'seagreen');
 const failedDot = hover.append('circle').attr('r', 5).attr('fill', 'firebrick');
 
 // The transparent rectangle makes it easier to hover anywhere in the graph.
@@ -38,14 +40,17 @@ const mouseArea = g.append('rect')
   .attr('fill', 'transparent').style('cursor', 'crosshair');
 const tooltip = d3.select('#tooltip');
 const graph = document.getElementById('graph');
-let view = 'both';
+let view = 'all';
 
 function update(data) {
-  const showFiled = view !== 'failed';
-  const showFailed = view !== 'filed';
+  const showFiled = view === 'all' || view === 'filed';
+  const showInvoked = view === 'all' || view === 'invoked';
+  const showFailed = view === 'all' || view === 'failed';
+
   const maxCount = d3.max(data, d => Math.max(
     showFiled ? d.motions_filed : 0,
-    showFailed ? d.failed_votes : 0
+    showInvoked ? d.cloture_invoked : 0,
+    showFailed ? d.cloture_failed : 0
   ));
 
   y.domain([0, maxCount * 1.1]).nice();
@@ -56,25 +61,48 @@ function update(data) {
   yAxis.call(d3.axisLeft(y).ticks(6));
   grid.call(d3.axisLeft(y).ticks(6).tickSize(-chartWidth).tickFormat(''));
 
-  const lineFiled = d3.line().x(d => x(d.start_year)).y(d => y(d.motions_filed));
-  const lineFailed = d3.line().x(d => x(d.start_year)).y(d => y(d.failed_votes));
+const lineFiled = d3.line()
+  .x(d => x(d.start_year))
+  .y(d => y(d.motions_filed));
 
-  filedPath.datum(data).attr('d', lineFiled).style('display', showFiled ? null : 'none');
-  failedPath.datum(data).attr('d', lineFailed).style('display', showFailed ? null : 'none');
-  filedDot.style('display', showFiled ? null : 'none');
-  failedDot.style('display', showFailed ? null : 'none');
+const lineInvoked = d3.line()
+  .x(d => x(d.start_year))
+  .y(d => y(d.cloture_invoked));
+
+const lineFailed = d3.line()
+  .x(d => x(d.start_year))
+  .y(d => y(d.cloture_failed));
+
+filedPath.datum(data).attr('d', lineFiled)
+  .style('display', showFiled ? null : 'none');
+
+invokedPath.datum(data).attr('d', lineInvoked)
+  .style('display', showInvoked ? null : 'none');
+
+failedPath.datum(data).attr('d', lineFailed)
+  .style('display', showFailed ? null : 'none');
+
+filedDot.style('display', showFiled ? null : 'none');
+invokedDot.style('display', showInvoked ? null : 'none');
+failedDot.style('display', showFailed ? null : 'none');
   hover.style('display', 'none');
   tooltip.property('hidden', true);
 }
 
-d3.csv('senate_cloture_by_congress.csv', d => ({
-  congress: +d.congress,
-  start_year: +d.start_year,
-  end_year: +d.end_year,
-  motions_filed: +d.motions_filed,
-  failed_votes: +d.failed_votes,
-  cloture_invoked: +d.cloture_invoked
-})).then(data => {
+d3.csv('senate_cloture_counts.csv', d => {
+  const [start_year, end_year] =
+    d.years.split(/[-–—]/).map(Number);
+
+  return {
+    congress: +d.congress,
+    start_year,
+    end_year,
+    motions_filed: +d.motions_filed,
+    votes_on_cloture: +d.votes_on_cloture,
+    cloture_invoked: +d.cloture_invoked,
+    cloture_failed: +d.cloture_failed
+  };
+}).then(data => {
   data.sort((a, b) => a.start_year - b.start_year);
   x.domain(d3.extent(data, d => d.start_year));
 
@@ -94,12 +122,14 @@ d3.csv('senate_cloture_by_congress.csv', d => ({
 
     hover.style('display', null).attr('transform', `translate(${x(d.start_year)},0)`);
     filedDot.attr('cy', y(d.motions_filed));
-    failedDot.attr('cy', y(d.failed_votes));
+    invokedDot.attr('cy', y(d.cloture_invoked));
+    failedDot.attr('cy', y(d.cloture_failed));
 
     tooltip.html(`<strong>Congress ${d.congress} (${d.start_year}–${d.end_year})</strong><br>` +
       `Motions filed: ${d.motions_filed}<br>` +
-      `Failed cloture votes: ${d.failed_votes}<br>` +
-      `Cloture invoked: ${d.cloture_invoked}`)
+      `Votes on cloture: ${d.votes_on_cloture}<br>` +
+      `Cloture invoked: ${d.cloture_invoked}<br>` +
+      `Failed cloture votes: ${d.cloture_failed}`)
       .property('hidden', false);
 
     const bounds = graph.getBoundingClientRect();

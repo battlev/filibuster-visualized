@@ -11,23 +11,24 @@
 <body>
   <main>
     <h1>Senate Cloture Motions Over Time</h1>
-    <p>Number of cloture motions filed and failed cloture votes, by Congress (1917–2026).</p>
+    <p>Number of cloture motions filed, clotures invoked, and failed cloture votes, by Congress (1917–2026).</p>
 
     <div class="buttons">
-      <button class="selected" data-view="both">Compare both</button>
+      <button class="selected" data-view="all">Compare all</button>
       <button data-view="filed">Motions filed</button>
+      <button data-view="invoked">Cloture invoked</button>
       <button data-view="failed">Failed cloture votes</button>
     </div>
 
     <div class="graph" id="graph">
-      <svg id="chart" viewBox="0 0 960 460" aria-label="Line chart of Senate cloture motions and failed cloture votes by Congress"></svg>
+      <svg id="chart" viewBox="0 0 960 460" aria-label="Line chart of Senate cloture motions filed, invoked, and failed cloture votes by Congress"></svg>
       <div class="tooltip" id="tooltip" hidden></div>
     </div>
 
     <p class="small">Hover over the graph to see the exact numbers for each Congress.</p>
     <p class="small"><strong>Note:</strong> A motion is filed before a possible vote. “Failed cloture votes” means votes where cloture was not invoked; some filed motions are withdrawn or never voted on. Data are grouped by Congress (two years), not individual years. The 119th Congress (2025–2026) is incomplete.</p>
     <p class="small">Source: <a href="https://www.senate.gov/legislative/cloture/clotureCounts.htm" target="_blank" rel="noopener noreferrer">U.S. Senate, Senate Action on Cloture Motions</a> (checked November 23, 2026).</p>
-    <p id="error" class="small" hidden>Could not load CSV. Open this project using the VS Code Live Server extension.</p>
+    <p id="error" class="small" hidden>Could not load CSV. Check that senate_cloture_counts.csv exists.</p>
   </main>
 </body>
 </html>

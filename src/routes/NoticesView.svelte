@@ -3,24 +3,25 @@
 	import * as d3 from 'd3';
 
 	import NoticesChart from './NoticesChart.svelte';
-	import {
-		bills,
-		policyGroups,
-		type Control,
-		type GroupBy,
-		type Notice,
-		type Party
-	} from './notices';
+	import SubplotGrid from './SubplotGrid.svelte';
+	import { countAreas, maxPerCongress, slotItems } from './subplots';
+	import { bills, type GroupBy, type Notice } from './notices';
+	import { bandMajorities, parseMajority, type BandControl, type Party } from './shared';
+	import type { Slot } from './policyAreas';
 
 	let {
 		selected,
 		bandControl,
 		groupBy,
+		slots,
+		onAreas,
 		onHover
 	}: {
 		selected: Party | null;
-		bandControl: Control;
+		bandControl: BandControl;
 		groupBy: GroupBy;
+		slots: Slot[];
+		onAreas?: (areaCounts: Map<string, number>) => void;
 		onHover?: (notice: Notice | null) => void;
 	} = $props();
 
@@ -37,28 +38,27 @@
 			id,
 			congress: Number(row.congress),
 			party: row.senator_party as Party,
-			majority: {
-				senate: row.senate_majority as Party,
-				executive: row.executive_party as Party,
-				house: row.house_majority as Party
-			},
+			majority: parseMajority(row),
 			order: Number(row.y_stack_congress),
 			senator: row.senator ?? '',
 			title: row.title ?? '',
 			date: row.notice_date ?? '',
 			bill: row.notice_type,
-			policyGroup: row.policy_group ?? ''
+			policyArea: row.policy_area ?? ''
 		};
 	}
 
 	onMount(() => {
 		d3.csv('/notices.csv', parseNotice)
-			.then((rows) => (notices = rows))
+			.then((rows) => {
+				notices = rows;
+				onAreas?.(countAreas(rows.filter((n) => n.bill === 'legislation')));
+			})
 			.catch((err) => console.error(err));
 	});
 
 	const congresses = $derived([...new Set(notices.map((n) => n.congress))].sort(d3.ascending));
-	const majorities = $derived(new Map(notices.map((n) => [n.congress, n.majority[bandControl]])));
+	const majorities = $derived(bandMajorities(notices, bandControl));
 
 	type Panel = { label: string; title?: string; notices: Notice[] };
 
@@ -71,60 +71,34 @@
 			}));
 		}
 		if (groupBy === 'policy area') {
-			return policyGroups.map((g) => ({
-				label: g,
-				title: g,
-				notices: notices.filter((n) => n.bill === 'legislation' && n.policyGroup === g)
+			return slots.map((slot) => ({
+				label: slot.id,
+				title: slot.name,
+				notices: slotItems(
+					notices.filter((n) => n.bill === 'legislation'),
+					slot
+				)
 			}));
 		}
 		return [{ label: 'all', notices }];
 	});
 
-	const maxStack = $derived(
-		d3.max(
-			panels,
-			(p) =>
-				d3.max(
-					d3
-						.rollup(
-							p.notices,
-							(g) => g.length,
-							(n) => n.congress
-						)
-						.values()
-				) ?? 0
-		) || 1
-	);
+	const maxStack = $derived(maxPerCongress(panels.map((p) => p.notices)));
 
-	const columns = $derived(groupBy === 'all' ? 1 : 3);
-	const rows = $derived(Math.ceil(panels.length / columns));
+	const columns = $derived(groupBy === 'all' ? 1 : Math.min(panels.length, 3) || 1);
 </script>
 
-<div
-	class="grid"
-	style:grid-template-columns="repeat({columns}, minmax(0, 1fr))"
-	style:grid-template-rows="repeat({rows}, minmax(0, 1fr))"
->
-	{#each panels as panel, i (panel.label)}
+<SubplotGrid {panels} {columns}>
+	{#snippet children(panel, axisTitle)}
 		<NoticesChart
 			notices={panel.notices}
 			{congresses}
 			{majorities}
 			{maxStack}
-			title={panel.title}
-			axisTitle={i >= panels.length - columns}
+			{axisTitle}
 			{selected}
 			{hovered}
 			onHover={handleHover}
 		/>
-	{/each}
-</div>
-
-<style>
-	.grid {
-		flex: 1;
-		display: grid;
-		gap: 0.75rem 1rem;
-		min-height: 0;
-	}
-</style>
+	{/snippet}
+</SubplotGrid>

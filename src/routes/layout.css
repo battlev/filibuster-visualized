@@ -110,6 +110,38 @@ button {
 	line-height: 1.4;
 }
 
+.popover-content > p {
+	margin: 0;
+	color: var(--color-text-light);
+	font-size: inherit;
+	line-height: inherit;
+}
+
+.popover-content a {
+	color: inherit;
+	text-decoration: underline;
+	text-decoration-color: currentColor;
+}
+
+.popover-overlay {
+	position: fixed;
+	z-index: 1;
+	inset: 0;
+	background: rgba(0, 0, 0, 0.4);
+}
+
+/* Inline text button, e.g. the link that opens a description popover */
+.link-button {
+	margin-left: 0.25rem;
+	padding: 0;
+	border: none;
+	background-color: transparent;
+	color: var(--color-theme-1);
+	font-family: var(--font-body);
+	text-decoration: underline;
+	cursor: pointer;
+}
+
 .popover-content:focus:not(:focus-visible),
 button:focus:not(:focus-visible) {
 	outline: none;

@@ -8,21 +8,29 @@
 </script>
 
 <script lang="ts">
+	import * as d3 from 'd3';
+
 	let {
 		congresses,
 		majorities,
 		left,
 		width,
 		top,
-		height
+		height,
+		opacity
 	}: {
 		congresses: number[];
 		majorities: Map<number, Party>;
 		left: (congress: number) => number;
-		width: number;
+		width: number | ((congress: number) => number);
 		top: number;
 		height: number;
+		/** Replaces the shades' own faint opacity, for thin bands */
+		opacity?: number;
 	} = $props();
+
+	const shade = (party: Party) =>
+		opacity === undefined ? bandColor[party] : `${d3.color(bandColor[party])!.copy({ opacity })}`;
 </script>
 
 {#each congresses as congress (congress)}
@@ -31,9 +39,9 @@
 			class="band"
 			x={left(congress)}
 			y={top}
-			{width}
+			width={typeof width === 'function' ? width(congress) : width}
 			{height}
-			fill={bandColor[majorities.get(congress)!]}
+			fill={shade(majorities.get(congress)!)}
 		/>
 	{/if}
 {/each}

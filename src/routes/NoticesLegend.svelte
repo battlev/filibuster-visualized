@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { dotColor, type GroupBy } from './notices';
-	import { bandControls, parties, type BandControl, type Party } from './shared';
+	import type { GroupBy } from './notices';
+	import { dotColor, bandControls, parties, type BandControl, type Party } from './shared';
 	import SelectControl from './SelectControl.svelte';
 	import PolicyAreaPicker from './PolicyAreaPicker.svelte';
 	import type { Slot } from './policyAreas';
@@ -47,7 +47,7 @@
 	{/if}
 	<SelectControl
 		id="band-control-select"
-		label="Area Annotation"
+		label="Majority Annotation"
 		ariaLabel="Party shown in the chart background"
 		value={bandControl}
 		options={bandControls}

@@ -2,10 +2,9 @@
 	import * as d3 from 'd3';
 
 	import MajorityBands from './MajorityBands.svelte';
-	import type { Party } from './shared';
+	import { congressYear, type Party } from './shared';
 	import {
 		congressTicks,
-		congressYear,
 		lastCongress,
 		lineColor,
 		outcomeLabel,

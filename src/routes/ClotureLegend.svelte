@@ -121,7 +121,7 @@
 	{#if !(groupBy === 'policy area' && scale === 'ratio')}
 		<SelectControl
 			id="band-control-select"
-			label="Area Annotation"
+			label="Majority Annotation"
 			ariaLabel="Party shown in the chart background"
 			value={bandControl}
 			options={bandControls}

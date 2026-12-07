@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import * as d3 from 'd3';
+	import { asset } from '$app/paths';
 
 	import ClotureLineChart from './ClotureLineChart.svelte';
 	import CloturePolicyChart from './CloturePolicyChart.svelte';
@@ -46,7 +47,7 @@
 
 	onMount(() => {
 		Promise.all([
-			d3.csv('/cloture_by_congress_party.csv', (d) => ({
+			d3.csv(asset('cloture_by_congress_party.csv'), (d) => ({
 				congress: +d.congress!,
 				startYear: +d.start_year!,
 				endYear: +d.end_year!,
@@ -55,7 +56,7 @@
 				clotureInvoked: +d.cloture_invoked!,
 				majority: parseMajority(d)
 			})),
-			d3.csv('/legislative_clotures_party.csv', (d) => ({
+			d3.csv(asset('legislative_clotures_party.csv'), (d) => ({
 				congress: +d.congress!,
 				result: outcomeOfResult[d.result!],
 				policyArea: d.policy_area ?? ''

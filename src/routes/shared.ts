@@ -3,6 +3,12 @@ export type Party = 'Democratic' | 'Republican';
 
 export const parties: Party[] = ['Democratic', 'Republican'];
 
+export const dotColor: Record<Party, string> = { Democratic: '#0b4f9c', Republican: '#f04a3e' };
+
+// ─── Congresses ─────────────────────────────────────────────────
+export const congressYear = (congress: number) => 1789 + 2 * (congress - 1);
+export const congressOfYear = (year: number) => Math.floor((year - 1789) / 2) + 1;
+
 // ─── Majority background bands ──────────────────────────────────
 export type BandControl = 'none' | 'senate' | 'executive' | 'house';
 export type Control = Exclude<BandControl, 'none'>;

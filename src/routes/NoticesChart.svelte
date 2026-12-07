@@ -4,8 +4,8 @@
 	import * as d3 from 'd3';
 
 	import MajorityBands from './MajorityBands.svelte';
-	import { dotColor, type Notice } from './notices';
-	import type { Party } from './shared';
+	import type { Notice } from './notices';
+	import { dotColor, type Party } from './shared';
 
 	type Dot = Notice & { key: number; stack: number };
 

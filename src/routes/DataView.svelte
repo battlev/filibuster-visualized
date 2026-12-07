@@ -16,6 +16,7 @@
 		type ClotureType,
 		type ClotureScale
 	} from './clotures';
+	import type { NoteworthyChartView, SessionFilter } from './noteworthy';
 	import { clotureDefaultGroups, defaultSlots, type Slot } from './policyAreas';
 	import type { GroupBy, Notice } from './notices';
 	import type { BandControl, Party } from './shared';
@@ -35,7 +36,14 @@
 	let areaCounts = $state.raw(new Map<string, number>());
 	let slots = $state<Slot[]>([]);
 	let hoveredNotice = $state<Notice | null>(null);
+	let noteworthyChartView = $state<NoteworthyChartView>('all');
+	let sessionFilter = $state<SessionFilter>({ party: null, type: null });
 
+	// a key can disappear with the view, so start the new view unfiltered
+	function changeNoteworthyView(view: NoteworthyChartView) {
+		noteworthyChartView = view;
+		sessionFilter = { party: null, type: null };
+	}
 
 	function toggleLine(line: ClotureType) {
 		const next = clotureLines.includes(line)
@@ -73,7 +81,14 @@
 				onGroupByChange={(value) => (groupBy = value)}
 			/>
 		{:else if dataType == 'noteworthy filibusters'}
-			<NoteworthyLegend />
+			<NoteworthyLegend
+				{bandControl}
+				chartView={noteworthyChartView}
+				onBandControlChange={(value) => (bandControl = value)}
+				onChartViewChange={changeNoteworthyView}
+				filter={sessionFilter}
+				onFilterChange={(value) => (sessionFilter = value)}
+			/>
 		{:else if dataType == 'clotures'}
 			<ClotureLegend
 				groupBy={clotureGroupBy}
@@ -108,7 +123,11 @@
 				onHover={(notice) => (hoveredNotice = notice)}
 			/>
 		{:else if dataType == 'noteworthy filibusters'}
-			<NoteworthyView />
+			<NoteworthyView
+				chartView={noteworthyChartView}
+				{bandControl}
+				filter={sessionFilter}
+			/>
 		{:else if dataType == 'clotures'}
 			<ClotureView
 				groupBy={clotureGroupBy}

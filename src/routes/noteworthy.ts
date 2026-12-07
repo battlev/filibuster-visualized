@@ -1,4 +1,5 @@
 import * as d3 from 'd3';
+import { asset } from '$app/paths';
 
 import {
 	bandMajorities,
@@ -123,8 +124,8 @@ function parseSession(row: d3.DSVRowString, id: number): NoteworthySession | nul
 
 export async function loadNoteworthy() {
 	const [sessions, control] = await Promise.all([
-		d3.csv('/noteworthy_sessions.csv', parseSession),
-		d3.csv('/party_control.csv', (row) => ({
+		d3.csv(asset('noteworthy_sessions.csv'), parseSession),
+		d3.csv(asset('party_control.csv'), (row) => ({
 			congress: Number(row.congress),
 			majority: parseMajority(row)
 		}))

@@ -68,7 +68,6 @@ export const clotureScales: { value: ClotureScale; label: string }[] = [
 // ─── Congress range ─────────────────────────────────────────────
 export const firstCongress = 65;
 export const lastCongress = 119;
-export const congressYear = (congress: number) => 1789 + 2 * (congress - 1);
 
 // x-axis ticks. always first and last + multiples of 5 that fit between 
 export function congressTicks(first: number, last: number, pxPerCongress: number, minPx = 32) {

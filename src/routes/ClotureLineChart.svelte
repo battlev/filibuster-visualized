@@ -4,6 +4,7 @@
 	import MajorityBands from './MajorityBands.svelte';
 	import {
 		clotureLines,
+		congressTicks,
 		lastCongress,
 		lineColor,
 		lineDash,
@@ -53,7 +54,7 @@
 
 	const yTicks = $derived(y.ticks(6));
 	const xTicks = $derived(
-		rows.filter((d) => d.congress % 5 === 0 || d.congress === lastCongress).map((d) => d.congress)
+		rows.length ? congressTicks(d3.min(rows, (d) => d.congress)!, lastCongress, x(1) - x(0)) : []
 	);
 
 	const paths = $derived(
@@ -99,6 +100,7 @@
 
 			<line class="grid" x1={margin.left} x2={width - margin.right} y1={baseline} y2={baseline} />
 			{#each xTicks as t (t)}
+				<line class="grid" x1={x(t)} x2={x(t)} y1={baseline} y2={baseline + 6} />
 				<text class="tick" x={x(t)} y={baseline + 22} text-anchor="middle">{t}</text>
 			{/each}
 			<text class="axis-title" x={(margin.left + width - margin.right) / 2} y={baseline + 46}>

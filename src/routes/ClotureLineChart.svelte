@@ -157,7 +157,7 @@
 
 		{#if hovered}
 			<div
-				class="popover-content tip"
+				class="chart-tooltip"
 				style:left="{Math.min(x(hovered.congress) + 12, width - 260)}px"
 				style:top="{margin.top}px"
 			>
@@ -214,9 +214,4 @@
 		cursor: crosshair;
 	}
 
-	.tip {
-		position: absolute;
-		width: max-content;
-		pointer-events: none;
-	}
 </style>

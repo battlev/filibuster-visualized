@@ -173,11 +173,12 @@
 		{#if hovered}
 			{@const c = hovered.congress}
 			<div
-				class="popover-content tip"
-				style:left="{Math.min(hovered.x + 15, Math.max(0, width - 220))}px"
-				style:top="{Math.max(0, hovered.y - 10)}px"
+				class="chart-tooltip"
+				style:left="{Math.max(0, Math.min(x(c) + 12, width - 220))}px"
+				style:top="{margin.top}px"
 			>
-				<strong>Congress {c} ({congressYear(c)}–{congressYear(c) + 1})</strong>
+				Congress {c} ({congressYear(c)}–{congressYear(c) + 1})
+				<br />Total votes: {d3.sum(counts.get(c)?.values() ?? [])}
 				{#each activeResults as r (r)}
 					<br />{outcomeLabel[r]}: {countOf(c, r)} ({d3.format('.0%')(share(c, r))})
 				{/each}
@@ -225,9 +226,4 @@
 		fill: transparent;
 	}
 
-	.tip {
-		position: absolute;
-		width: max-content;
-		pointer-events: none;
-	}
 </style>

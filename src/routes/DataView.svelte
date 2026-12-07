@@ -9,14 +9,40 @@
 	import ClotureDescription from './ClotureDescription.svelte';
 	import NoticesDescription from './NoticesDescription.svelte';
 
-	import type { Control, GroupBy, Notice, Party } from './notices';
+	import {
+		clotureLines as clotureLineOptions,
+		type ClotureOutcome,
+		type ClotureGroupBy,
+		type ClotureType,
+		type ClotureScale
+	} from './clotures';
+	import { clotureDefaultGroups, defaultSlots, type Slot } from './policyAreas';
+	import type { GroupBy, Notice } from './notices';
+	import type { BandControl, Party } from './shared';
 
 	let { dataType }: { dataType: string } = $props();
 
 	let selectedParty = $state<Party | null>(null);
-	let bandControl = $state<Control>('senate');
+	let bandControl = $state<BandControl>('senate');
 	let groupBy = $state<GroupBy>('all');
+	let clotureGroupBy = $state<ClotureGroupBy>('all');
+	let clotureLines = $state<ClotureType[]>([]);
+	let clotureScale = $state<ClotureScale>('ratio');
+	let clotureAnchor = $state<ClotureOutcome>('invoked');
+	let clotureOutcome = $state<ClotureOutcome | null>(null);
+	let clotureAreaCounts = $state.raw(new Map<string, number>());
+	let clotureSlots = $state<Slot[]>([]);
+	let areaCounts = $state.raw(new Map<string, number>());
+	let slots = $state<Slot[]>([]);
 	let hoveredNotice = $state<Notice | null>(null);
+
+
+	function toggleLine(line: ClotureType) {
+		const next = clotureLines.includes(line)
+			? clotureLines.filter((l) => l !== line)
+			: [...clotureLines, line];
+		clotureLines = next.length === clotureLineOptions.length ? [] : next;
+	}
 
 	function toggleParty(party: Party) {
 		selectedParty = selectedParty === party ? null : party;
@@ -33,20 +59,39 @@
 			<ClotureDescription />
 		{/if}
 	</div>
-	<div id="control-bar" hidden={dataType === 'clotures'}>
+	<div id="control-bar">
 		{#if dataType == 'notices'}
 			<NoticesLegend
 				selected={selectedParty}
 				onToggle={toggleParty}
 				{bandControl}
 				{groupBy}
+				{areaCounts}
+				{slots}
+				onSlotsChange={(value) => (slots = value)}
 				onBandControlChange={(value) => (bandControl = value)}
 				onGroupByChange={(value) => (groupBy = value)}
 			/>
 		{:else if dataType == 'noteworthy filibusters'}
 			<NoteworthyLegend />
 		{:else if dataType == 'clotures'}
-			<ClotureLegend />
+			<ClotureLegend
+				groupBy={clotureGroupBy}
+				onGroupByChange={(value) => (clotureGroupBy = value)}
+				{bandControl}
+				onBandControlChange={(value) => (bandControl = value)}
+				selectedLines={clotureLines}
+				onLineToggle={toggleLine}
+				scale={clotureScale}
+				onScaleChange={(value) => (clotureScale = value)}
+				anchor={clotureAnchor}
+				onAnchorChange={(value) => (clotureAnchor = value)}
+				outcome={clotureOutcome}
+				onOutcomeToggle={(value) => (clotureOutcome = clotureOutcome === value ? null : value)}
+				areaCounts={clotureAreaCounts}
+				slots={clotureSlots}
+				onSlotsChange={(value) => (clotureSlots = value)}
+			/>
 		{/if}
 	</div>
 	<div id="viz">
@@ -55,12 +100,29 @@
 				selected={selectedParty}
 				{bandControl}
 				{groupBy}
+				{slots}
+				onAreas={(counts) => {
+					areaCounts = counts;
+					slots = defaultSlots(counts);
+				}}
 				onHover={(notice) => (hoveredNotice = notice)}
 			/>
 		{:else if dataType == 'noteworthy filibusters'}
 			<NoteworthyView />
 		{:else if dataType == 'clotures'}
-			<ClotureView />
+			<ClotureView
+				groupBy={clotureGroupBy}
+				selectedLines={clotureLines}
+				scale={clotureScale}
+				{bandControl}
+				anchor={clotureAnchor}
+				outcome={clotureOutcome}
+				slots={clotureSlots}
+				onAreas={(counts) => {
+					clotureAreaCounts = counts;
+					clotureSlots = defaultSlots(counts, clotureDefaultGroups);
+				}}
+			/>
 		{/if}
 	</div>
 </section>
@@ -98,10 +160,6 @@
 	#control-bar {
 		grid-area: control;
 		min-height: 0;
-	}
-
-	#control-bar[hidden] {
-		display: none;
 	}
 
 	#viz {

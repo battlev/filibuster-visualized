@@ -1,47 +1,58 @@
 <script lang="ts">
-	import { controls, dotColor, parties, type Control, type GroupBy, type Party } from './notices';
+	import { dotColor, type GroupBy } from './notices';
+	import { bandControls, parties, type BandControl, type Party } from './shared';
+	import SelectControl from './SelectControl.svelte';
+	import PolicyAreaPicker from './PolicyAreaPicker.svelte';
+	import type { Slot } from './policyAreas';
 	type Props = {
 		selected: Party | null;
 		onToggle: (party: Party) => void;
-		bandControl: Control;
+		bandControl: BandControl;
 		groupBy: GroupBy;
-		onBandControlChange: (value: Control) => void;
+		onBandControlChange: (value: BandControl) => void;
 		onGroupByChange: (value: GroupBy) => void;
+		areaCounts: Map<string, number>;
+		slots: Slot[];
+		onSlotsChange: (value: Slot[]) => void;
 	};
 
-	let { selected, onToggle, bandControl, groupBy, onBandControlChange, onGroupByChange }: Props =
-		$props();
+	let {
+		selected,
+		onToggle,
+		bandControl,
+		groupBy,
+		onBandControlChange,
+		onGroupByChange,
+		areaCounts,
+		slots,
+		onSlotsChange
+	}: Props = $props();
 </script>
 
 <div class="legend" role="group" aria-label="Chart controls">
-	<div class="grid-by">
-		<label for="grid-by-select">Subplots</label>
-		<select
-			name="grid-by-select"
-			id="grid-by-select"
-			aria-label="Separate distribution by bill type or policy area"
-			value={groupBy}
-			onchange={(e) => onGroupByChange(e.currentTarget.value as GroupBy)}
-		>
-			<option value="all">None</option>
-			<option value="bill type">Bill Type</option>
-			<option value="policy area">Policy Area</option>
-		</select>
-	</div>
-	<div class="grid-by">
-		<label for="band-control-select">Area Annotation</label>
-		<select
-			name="band-control-select"
-			id="band-control-select"
-			aria-label="Party shown in the chart background"
-			value={bandControl}
-			onchange={(e) => onBandControlChange(e.currentTarget.value as Control)}
-		>
-			{#each controls as c (c.value)}
-				<option value={c.value}>{c.label}</option>
-			{/each}
-		</select>
-	</div>
+	<SelectControl
+		id="grid-by-select"
+		label="Subplots"
+		ariaLabel="Separate distribution by bill type or policy area"
+		value={groupBy}
+		options={[
+			{ value: 'all', label: 'None' },
+			{ value: 'bill type', label: 'Bill Type' },
+			{ value: 'policy area', label: 'Policy Area' }
+		]}
+		onChange={onGroupByChange}
+	/>
+	{#if groupBy === 'policy area' && areaCounts.size > 0}
+		<PolicyAreaPicker {areaCounts} {slots} {onSlotsChange} />
+	{/if}
+	<SelectControl
+		id="band-control-select"
+		label="Area Annotation"
+		ariaLabel="Party shown in the chart background"
+		value={bandControl}
+		options={bandControls}
+		onChange={onBandControlChange}
+	/>
 	<div class="filter-by">
 		<label id="filing-party-label" for="filing-party">Filing Senator Party</label>
 		<div class="filing-party" id="filing-party" role="group" aria-labelledby="filing-party-label">
@@ -91,26 +102,6 @@
 		display: flex;
 		align-items: center;
 		gap: 0.6rem;
-	}
-
-	select {
-		/* appearance: none; */
-		padding: 0;
-		border: none;
-		/* border-radius: 10px; */
-		background-color: #fff;
-		color: var(--color-heading);
-		font-family: var(--font-body);
-		font-size: 0.7rem;
-		line-height: 1.2;
-		cursor: pointer;
-		transition:
-			border-color 0.15s ease,
-			box-shadow 0.15s ease;
-	}
-
-	select:hover {
-		border-color: hsl(220, 10%, 65%);
 	}
 
 	button {

@@ -137,8 +137,6 @@ export async function loadNoteworthy() {
 }
 
 export type SessionFilter = { party: ResponsibleParty | null; type: SessionType | null };
-/** The values present in the current view, which are the ones that get a legend key */
-export type LegendKeys = { parties: ResponsibleParty[]; types: SessionType[] };
 
 export type SessionInteraction = {
 	hovered: NoteworthySession | null;
@@ -178,7 +176,7 @@ export function partyBands(majorities: Map<number, Majorities>, control: BandCon
 	);
 }
 
-//majority bands on date axis 
+//majority bands on date axis
 export function timeBands(
 	majorities: Map<number, Majorities>,
 	control: BandControl,

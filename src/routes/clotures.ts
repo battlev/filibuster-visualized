@@ -27,7 +27,7 @@ export const lineColor: Record<ClotureType, string> = {
 
 export const lineDash: Record<ClotureType, string | undefined> = {
 	filed: undefined,
-	invoked: '7 5',
+	invoked: undefined,
 	failed: undefined
 };
 
@@ -69,3 +69,16 @@ export const clotureScales: { value: ClotureScale; label: string }[] = [
 export const firstCongress = 65;
 export const lastCongress = 119;
 export const congressYear = (congress: number) => 1789 + 2 * (congress - 1);
+
+// x-axis ticks. always first and last + multiples of 5 that fit between 
+export function congressTicks(first: number, last: number, pxPerCongress: number, minPx = 32) {
+	pxPerCongress = Math.max(pxPerCongress, 1);
+	const step = pxPerCongress * 5 >= minPx ? 5 : 10;
+	const gap = Math.ceil(minPx / pxPerCongress);
+	const ticks = [first];
+	for (let c = Math.ceil(first / step) * step; c < last; c += step) {
+		if (c - first >= gap && last - c >= gap) ticks.push(c);
+	}
+	if (last !== first) ticks.push(last);
+	return ticks;
+}

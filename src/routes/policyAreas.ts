@@ -1,5 +1,4 @@
 // ─── Subplot Slots ──────────────────────────────────────────────────────
-export const MAX_SLOTS = 3;
 
 export type Slot = { id: string; name: string; areas: string[] };
 
@@ -50,7 +49,14 @@ export function policyGroupOf(area: string | null | undefined): string {
 }
 
 // ─── Default groups ─────────────────────────────────────────────
-export const noticeDefaultGroups = ['Economy, Finance, & Commerce', 'Crime & Law Enforcement', 'Social Policy'];
+export const noticeDefaultGroups = [
+	'Economy, Finance, & Commerce',
+	'Crime & Law Enforcement',
+	'Social Policy',
+	'Natural Resources, Environment, & Energy',
+	'Government',
+	'Defense & Foreign Affairs'
+];
 
 export const clotureDefaultGroups = ['Economy, Finance, & Commerce', 'Government', 'Social Policy'];
 

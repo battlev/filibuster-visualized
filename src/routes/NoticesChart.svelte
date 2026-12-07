@@ -95,9 +95,9 @@
 		return previousDots;
 	});
 
-	const hoveredKey = $derived(
-		hovered ? (dots.find((d) => d.id === hovered!.id)?.key ?? null) : null
-	);
+	const hoveredDot = $derived(hovered ? (dots.find((d) => d.id === hovered!.id) ?? null) : null);
+	const hoveredKey = $derived(hoveredDot?.key ?? null);
+	const tipWidth = 260;
 </script>
 
 <div class="notices">
@@ -150,6 +150,18 @@
 					</g>
 				{/each}
 			</svg>
+
+			{#if hoveredDot}
+				<div
+					class="chart-tooltip"
+					style:left="{Math.max(0, Math.min(centerX(hoveredDot.congress) + 12, width - tipWidth))}px"
+					style:top="{margin.top}px"
+				>
+					<span style="font-family: Grostek Bold;">"...{hoveredDot.title}..."</span><br/>
+					{hoveredDot.senator} ({hoveredDot.party.slice(0,1)}), {hoveredDot.date}<br/>
+					
+				</div>
+			{/if}
 		{/if}
 	</div>
 </div>

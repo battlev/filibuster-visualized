@@ -110,6 +110,22 @@ button {
 	line-height: 1.4;
 }
 
+.chart-tooltip {
+	position: absolute;
+	z-index: 2;
+	width: max-content;
+	max-width: 260px;
+	pointer-events: none;
+	padding: 0.4rem 0.6rem;
+	border: 1px solid #bbb;
+	border-radius: 3px;
+	background: white;
+	color: black;
+	font-family: var(--font-body);
+	font-size: 0.85rem;
+	line-height: 1.4;
+}
+
 .popover-content > p {
 	margin: 0;
 	color: var(--color-text-light);

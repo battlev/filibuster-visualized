@@ -4,6 +4,7 @@
 	import MajorityBands from './MajorityBands.svelte';
 	import type { Party } from './shared';
 	import {
+		congressTicks,
 		congressYear,
 		lastCongress,
 		lineColor,
@@ -62,7 +63,7 @@
 	);
 	const yTicks = $derived(isRatio ? [0, 0.25, 0.5, 0.75, 1] : y.ticks(4).filter(Number.isInteger));
 	const tickLabel = $derived(isRatio ? d3.format('.0%') : d3.format('d'));
-	const xTicks = $derived(congresses.filter((c) => c % 10 === 0 || c === lastCongress));
+	const xTicks = $derived(congressTicks(firstTerm, lastCongress, x(1) - x(0)));
 
 	const counts = $derived(
 		d3.rollup(
@@ -123,6 +124,7 @@
 			{/each}
 			<line class="grid" x1={margin.left} x2={width - margin.right} y1={baseline} y2={baseline} />
 			{#each xTicks as c (c)}
+				<line class="grid" x1={x(c)} x2={x(c)} y1={baseline} y2={baseline + 6} />
 				<text class="tick" x={x(c)} y={baseline + 22} text-anchor="middle">{c}</text>
 			{/each}
 			{#if axisTitle}
@@ -171,11 +173,12 @@
 		{#if hovered}
 			{@const c = hovered.congress}
 			<div
-				class="popover-content tip"
-				style:left="{Math.min(hovered.x + 15, Math.max(0, width - 220))}px"
-				style:top="{Math.max(0, hovered.y - 10)}px"
+				class="chart-tooltip"
+				style:left="{Math.max(0, Math.min(x(c) + 12, width - 220))}px"
+				style:top="{margin.top}px"
 			>
-				<strong>Congress {c} ({congressYear(c)}–{congressYear(c) + 1})</strong>
+				Congress {c} ({congressYear(c)}–{congressYear(c) + 1})
+				<br />Total votes: {d3.sum(counts.get(c)?.values() ?? [])}
 				{#each activeResults as r (r)}
 					<br />{outcomeLabel[r]}: {countOf(c, r)} ({d3.format('.0%')(share(c, r))})
 				{/each}
@@ -223,9 +226,4 @@
 		fill: transparent;
 	}
 
-	.tip {
-		position: absolute;
-		width: max-content;
-		pointer-events: none;
-	}
 </style>

@@ -4,6 +4,7 @@
 	import MajorityBands from './MajorityBands.svelte';
 	import {
 		clotureLines,
+		congressTicks,
 		lastCongress,
 		lineColor,
 		lineDash,
@@ -46,14 +47,14 @@
 	const y = $derived(
 		d3
 			.scaleLinear()
-			.domain([0, maxCount * 1.1])
+			.domain([0, maxCount])
 			.nice()
 			.range([baseline, margin.top])
 	);
 
 	const yTicks = $derived(y.ticks(6));
 	const xTicks = $derived(
-		rows.filter((d) => d.congress % 5 === 0 || d.congress === lastCongress).map((d) => d.congress)
+		rows.length ? congressTicks(d3.min(rows, (d) => d.congress)!, lastCongress, x(1) - x(0)) : []
 	);
 
 	const paths = $derived(
@@ -99,6 +100,7 @@
 
 			<line class="grid" x1={margin.left} x2={width - margin.right} y1={baseline} y2={baseline} />
 			{#each xTicks as t (t)}
+				<line class="grid" x1={x(t)} x2={x(t)} y1={baseline} y2={baseline + 6} />
 				<text class="tick" x={x(t)} y={baseline + 22} text-anchor="middle">{t}</text>
 			{/each}
 			<text class="axis-title" x={(margin.left + width - margin.right) / 2} y={baseline + 46}>
@@ -155,7 +157,7 @@
 
 		{#if hovered}
 			<div
-				class="popover-content tip"
+				class="chart-tooltip"
 				style:left="{Math.min(x(hovered.congress) + 12, width - 260)}px"
 				style:top="{margin.top}px"
 			>
@@ -212,9 +214,4 @@
 		cursor: crosshair;
 	}
 
-	.tip {
-		position: absolute;
-		width: max-content;
-		pointer-events: none;
-	}
 </style>

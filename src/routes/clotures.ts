@@ -27,7 +27,7 @@ export const lineColor: Record<ClotureType, string> = {
 
 export const lineDash: Record<ClotureType, string | undefined> = {
 	filed: undefined,
-	invoked: '7 5',
+	invoked: undefined,
 	failed: undefined
 };
 

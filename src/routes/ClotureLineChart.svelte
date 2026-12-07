@@ -47,7 +47,7 @@
 	const y = $derived(
 		d3
 			.scaleLinear()
-			.domain([0, maxCount * 1.1])
+			.domain([0, maxCount])
 			.nice()
 			.range([baseline, margin.top])
 	);

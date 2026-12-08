@@ -35,7 +35,7 @@ export type NoteworthyChartView = 'all' | 'types' | 'filibusters' | 'speeches';
 
 export const noteworthyChartViews: { value: NoteworthyChartView; label: string }[] = [
 	{ value: 'all', label: 'All Events' },
-	{ value: 'types', label: 'Filibusters vs. Protest Speech' },
+	{ value: 'types', label: 'Filibusters and Protest Speech' },
 	{ value: 'filibusters', label: 'Filibusters Only' },
 	{ value: 'speeches', label: 'Individual Speeches Only' }
 ];

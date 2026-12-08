@@ -10,7 +10,7 @@
 		passed
 	</a> legislation
 	requiring Senators to publicly file a Notice of Intent to Object within six calendar days of a floor
-	objection. The Notice Dataset charts every notice filed in the Congressional Record since then.
+	objection. This dataset charts every notice filed in the Congressional Record since then.
 	<button class="link-button" bind:this={customAnchor} onclick={() => (isOpen = isOpen ? false : true)}>
 		Why do notices matter?
 	</button>

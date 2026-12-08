@@ -4,7 +4,13 @@
 	import MajorityBands from './MajorityBands.svelte';
 	import NoteworthyRect from './NoteworthyRect.svelte';
 	import { partyBands, type NoteworthySession, type SessionInteraction } from './noteworthy';
-	import { congressOfYear, type BandControl, type Majorities } from './shared';
+	import {
+		axisTicks,
+		congressOfYear,
+		lastCongress,
+		type BandControl,
+		type Majorities
+	} from './shared';
 
 	let {
 		sessions,
@@ -18,23 +24,22 @@
 		interaction: SessionInteraction;
 	} = $props();
 
-	const margin = { top: 20, right: 12, bottom: 44, left: 12 };
-	const stripeHeight = 320;
+	const margin = { top: 4, right: 12, bottom: 58, left: 12 };
 	const majorityHeight = 10;
 
 	// between sessions that share a Congress
 	const gap = 10;
-	const baseline = margin.top + stripeHeight;
 
 	let width = $state(0);
+	let height = $state(0);
+
+	const stripeHeight = $derived(Math.max(0, height - margin.top - margin.bottom));
+	const baseline = $derived(margin.top + stripeHeight);
 
 	const congressOf = (s: NoteworthySession) => s.congress ?? congressOfYear(s.year);
 
-	// oe column for every congress
-	const congresses = $derived.by(() => {
-		const [first, last] = d3.extent(sessions, congressOf) as [number, number];
-		return d3.range(first, last + 1);
-	});
+	// one column for every congress
+	const congresses = $derived(d3.range(d3.min(sessions, congressOf)!, lastCongress + 1));
 	const x = $derived(
 		d3
 			.scaleBand<number>()
@@ -56,13 +61,15 @@
 	);
 
 	const bands = $derived(partyBands(majorities, bandControl));
+
+	const ticks = $derived(axisTicks(congresses[0], lastCongress, x.step(), 26, [2, 5, 10, 20]));
 </script>
 
-<div class="plot" bind:clientWidth={width}>
-	{#if width && sessions.length}
+<div class="plot" bind:clientWidth={width} bind:clientHeight={height}>
+	{#if width && height && sessions.length}
 		<svg
 			{width}
-			height={baseline + margin.bottom}
+			{height}
 			role="group"
 			aria-label="Stripe chart of noteworthy filibusters and protest speeches by Congress"
 		>
@@ -80,19 +87,19 @@
 			<MajorityBands
 				{congresses}
 				majorities={bands}
-				left={(c) => x(c)!}
-				width={x.bandwidth()}
-				top={margin.top - majorityHeight - 4}
+				left={(c) => x(c)! - (x.step() - x.bandwidth()) / 2}
+				width={x.step()}
+				top={baseline + 4}
 				height={majorityHeight}
 				opacity={0.45}
 			/>
 
-			{#each congresses.filter((c) => c % (width < 600 ? 10 : 5) === 0) as c (c)}
-				<text class="tick" x={x(c)! + x.bandwidth() / 2} y={baseline + 18} text-anchor="middle">
+			{#each ticks as c (c)}
+				<text class="tick" x={x(c)! + x.bandwidth() / 2} y={baseline + 32} text-anchor="middle">
 					{c}
 				</text>
 			{/each}
-			<text class="axis-title" x={width / 2} y={baseline + 40}>Congressional Term</text>
+			<text class="axis-title" x={width / 2} y={baseline + 54}>Congressional Term</text>
 		</svg>
 	{/if}
 </div>
@@ -100,15 +107,14 @@
 <style>
 	.plot {
 		flex: 1;
-		display: flex;
-		flex-direction: column;
-		justify-content: center;
+		position: relative;
 		min-width: 0;
+		min-height: 28rem;
 	}
 
 	svg {
-		display: block;
-		flex: none;
+		position: absolute;
+		inset: 0;
 	}
 
 	.tick,

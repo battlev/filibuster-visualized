@@ -7,6 +7,7 @@ import {
 	dotColor,
 	parseMajority,
 	parties,
+	presentYear,
 	type BandControl,
 	type Majorities,
 	type Party
@@ -157,12 +158,13 @@ export function markLabel({ subject, type, year, responsibleParty }: NoteworthyS
 	return `${subject}, ${type}, ${year}, ${responsibleParty}`;
 }
 
-export const plotDate = (session: NoteworthySession) => new Date(session.year, 6, 1);
+export const yearDate = (year: number) => new Date(year, 6, 1);
+export const plotDate = (session: NoteworthySession) => yearDate(session.year);
 
-export function paddedDateDomain(sessions: NoteworthySession[]): [Date, Date] {
-	const [start, end] = d3.extent(sessions, plotDate) as [Date, Date];
-	const padding = (end.getTime() - start.getTime()) * 0.03;
-	return [new Date(start.getTime() - padding), new Date(end.getTime() + padding)];
+// from the decade before the data to the present
+export function yearDomain(sessions: NoteworthySession[]): [number, number] {
+	const first = d3.min(sessions, (s) => s.year)!;
+	return [Math.floor((first - 1) / 10) * 10, presentYear];
 }
 
 function congressStart(congress: number): Date {

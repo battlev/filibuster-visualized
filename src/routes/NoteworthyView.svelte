@@ -94,11 +94,14 @@
 	const shown = $derived.by(() => {
 		if (chartView === 'filibusters') return sessions.filter((s) => s.type === 'Filibuster');
 		if (chartView === 'speeches') {
-			return sessions.filter(
-				(s) =>
-					s.speechHours !== null &&
-					(s.type === 'Protest Speech' || s.tactic === 'Individual speech')
-			);
+			// longest first
+			return sessions
+				.filter(
+					(s) =>
+						s.speechHours !== null &&
+						(s.type === 'Protest Speech' || s.tactic === 'Individual speech')
+				)
+				.sort((a, b) => b.speechHours! - a.speechHours!);
 		}
 		return sessions;
 	});

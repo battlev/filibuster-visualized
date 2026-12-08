@@ -30,6 +30,10 @@
 	color-scheme: light only;
 }
 
+html {
+	scrollbar-gutter: stable;
+}
+
 body {
 	min-height: 100vh;
 	margin: 0;
@@ -182,4 +186,21 @@ button:focus:not(:focus-visible) {
 	position: absolute;
 	width: 1px;
 	white-space: nowrap;
+}
+
+/* Chart controls: segmented buttons on the first row, legend toggles below */
+.legend {
+	display: flex;
+	flex-direction: column;
+	gap: 0.5rem;
+	font-family: var(--font-body);
+	font-size: 0.7rem;
+	color: var(--color-text);
+}
+
+.legend-row {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.5rem 1.5rem;
 }

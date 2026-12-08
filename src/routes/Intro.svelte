@@ -7,7 +7,7 @@
 <div id="title" in:slide={{ duration: slideMs }} out:slide={{ duration: slideMs }}>
 	<h1>Understanding The U.S. Senate Filibuster</h1>
 	<h2>
-		How do we blah blah? Use the timeline to navigate through the filibuster's history and relevant
+		What is the Senate filibuster, and how can we recognize one in action? Use the timeline to navigate through the filibuster's history and relevant
 		datasets.
 	</h2>
 </div>

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import SelectControl from './SelectControl.svelte';
+	import SegmentedControl from './SegmentedControl.svelte';
 	import {
 		noteworthyChartViews,
 		responsibleColor,
@@ -38,79 +38,72 @@
 </script>
 
 <div class="legend" role="group" aria-label="Chart controls">
-	<SelectControl
-		id="chart-view-select"
-		label="View"
-		ariaLabel="Choose the view"
-		value={chartView}
-		options={noteworthyChartViews}
-		onChange={onChartViewChange}
-	/>
-	{#if chartView !== 'speeches'}
-		<SelectControl
-			id="band-control-select"
-			label="Majority Annotation"
-			ariaLabel="Party shown in the chart background"
-			value={bandControl}
-			options={bandControls}
-			onChange={onBandControlChange}
+	<div class="legend-row">
+		<SegmentedControl
+			label="View"
+			ariaLabel="Choose the view"
+			value={chartView}
+			options={noteworthyChartViews}
+			onChange={onChartViewChange}
 		/>
-	{/if}
-	<div class="control">
-		<span class="control-label" id="responsible-party-label">Responsible Party</span>
-		<div class="options" role="group" aria-labelledby="responsible-party-label">
-			{#each parties as party (party)}
-				<button
-					type="button"
-					class="key"
-					class:dimmed={filter.party !== null && filter.party !== party}
-					aria-pressed={filter.party === party}
-					onclick={() =>
-						onFilterChange({ ...filter, party: filter.party === party ? null : party })}
-				>
-					<span class="swatch" style:background={responsibleColor[party]}></span>
-					{party}
-				</button>
-			{/each}
-		</div>
+		{#if chartView !== 'speeches'}
+			<SegmentedControl
+				label="Majority Annotation"
+				ariaLabel="Party shown in the chart background"
+				value={bandControl}
+				options={bandControls}
+				onChange={onBandControlChange}
+			/>
+		{/if}
 	</div>
-	{#if chartView !== 'filibusters'}
+	<div class="legend-row">
 		<div class="control">
-			<span class="control-label" id="session-type-label">Session Type</span>
-			<div class="options" role="group" aria-labelledby="session-type-label">
-				{#each sessionTypes as type (type)}
+			<span class="control-label" id="responsible-party-label">Responsible Party</span>
+			<div class="options" role="group" aria-labelledby="responsible-party-label">
+				{#each parties as party (party)}
 					<button
 						type="button"
 						class="key"
-						class:dimmed={filter.type !== null && filter.type !== type}
-						aria-pressed={filter.type === type}
-						onclick={() => onFilterChange({ ...filter, type: filter.type === type ? null : type })}
+						class:dimmed={filter.party !== null && filter.party !== party}
+						aria-pressed={filter.party === party}
+						onclick={() =>
+							onFilterChange({ ...filter, party: filter.party === party ? null : party })}
 					>
-						<span
-							class="swatch shape"
-							class:square={rects}
-							class:hollow={rects && type === 'Protest Speech'}
-							class:triangle={!rects && type === 'Protest Speech'}
-						></span>
-						{type}
+						<span class="swatch" style:background={responsibleColor[party]}></span>
+						{party}
 					</button>
 				{/each}
 			</div>
 		</div>
-	{/if}
+		{#if chartView !== 'filibusters'}
+			<div class="control">
+				<span class="control-label" id="session-type-label">Session Type</span>
+				<div class="options" role="group" aria-labelledby="session-type-label">
+					{#each sessionTypes as type (type)}
+						<button
+							type="button"
+							class="key"
+							class:dimmed={filter.type !== null && filter.type !== type}
+							aria-pressed={filter.type === type}
+							onclick={() =>
+								onFilterChange({ ...filter, type: filter.type === type ? null : type })}
+						>
+							<span
+								class="swatch shape"
+								class:square={rects}
+								class:hollow={rects && type === 'Protest Speech'}
+								class:triangle={!rects && type === 'Protest Speech'}
+							></span>
+							{type}
+						</button>
+					{/each}
+				</div>
+			</div>
+		{/if}
+	</div>
 </div>
 
 <style>
-	.legend {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: flex-end;
-		gap: 0.75rem 1.5rem;
-		font-family: var(--font-body);
-		font-size: 0.7rem;
-		color: var(--color-text);
-	}
-
 	.control {
 		display: flex;
 		align-items: center;

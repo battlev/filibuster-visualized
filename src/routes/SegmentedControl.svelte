@@ -1,13 +1,11 @@
 <script lang="ts" generics="T extends string">
 	let {
-		id,
 		label,
 		ariaLabel,
 		value,
 		options,
 		onChange
 	}: {
-		id: string;
 		label: string;
 		ariaLabel: string;
 		value: T;
@@ -17,42 +15,58 @@
 </script>
 
 <div class="control">
-	<label for={id}>{label}</label>
-	<select
-		{id}
-		name={id}
-		aria-label={ariaLabel}
-		{value}
-		onchange={(e) => onChange(e.currentTarget.value as T)}
-	>
+	<span class="label">{label}</span>
+	<div class="segments" role="group" aria-label={ariaLabel}>
 		{#each options as o (o.value)}
-			<option value={o.value}>{o.label}</option>
+			<button type="button" aria-pressed={value === o.value} onclick={() => onChange(o.value)}>
+				{o.label}
+			</button>
 		{/each}
-	</select>
+	</div>
 </div>
 
 <style>
 	.control {
 		display: flex;
-		flex-direction: row;
 		align-items: center;
-		gap: 0.3rem;
+		gap: 0.4rem;
 	}
 
-	label {
+	.label {
 		font-family: var(--font-body-bold);
 		font-size: 0.8rem;
 		color: var(--color-chart-label);
 	}
 
-	select {
-		padding: 0;
+	.segments {
+		display: flex;
+		border: 1px solid #ccc;
+		border-radius: 4px;
+		overflow: hidden;
+	}
+
+	button {
+		padding: 0.25rem 0.55rem;
 		border: none;
-		background-color: #fff;
+		background: white;
 		color: var(--color-heading);
 		font-family: var(--font-body);
 		font-size: 0.7rem;
 		line-height: 1.2;
 		cursor: pointer;
+	}
+
+	button + button {
+		border-left: 1px solid #ccc;
+	}
+
+	button[aria-pressed='true'] {
+		background: var(--color-heading);
+		color: white;
+	}
+
+	button:focus-visible {
+		outline: 2px solid var(--color-theme-1);
+		outline-offset: -2px;
 	}
 </style>

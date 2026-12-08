@@ -1,5 +1,5 @@
 <script lang="ts">
-	import SelectControl from './SelectControl.svelte';
+	import SegmentedControl from './SegmentedControl.svelte';
 	import { bandControls, type BandControl } from './shared';
 	import PolicyAreaPicker from './PolicyAreaPicker.svelte';
 	import { clotureDefaultGroups, type Slot } from './policyAreas';
@@ -102,94 +102,85 @@
 {/snippet}
 
 <div class="legend" role="group" aria-label="Chart controls">
-	<SelectControl
-		id="grid-by-select"
-		label="Subplots"
-		ariaLabel="Separate votes by policy area"
-		value={groupBy}
-		options={[
-			{ value: 'all', label: 'None' },
-			{ value: 'policy area', label: 'Policy Area' }
-		]}
-		onChange={onGroupByChange}
-	/>
-
-	{#if groupBy === 'policy area' && areaCounts.size > 0}
-		<PolicyAreaPicker {areaCounts} defaults={clotureDefaultGroups} {slots} {onSlotsChange} />
-	{/if}
-
-	{#if !(groupBy === 'policy area' && scale === 'ratio')}
-		<SelectControl
-			id="band-control-select"
-			label="Majority Annotation"
-			ariaLabel="Party shown in the chart background"
-			value={bandControl}
-			options={bandControls}
-			onChange={onBandControlChange}
+	<div class="legend-row">
+		<SegmentedControl
+			label="Subplots"
+			ariaLabel="Separate votes by policy area"
+			value={groupBy}
+			options={[
+				{ value: 'all', label: 'None' },
+				{ value: 'policy area', label: 'Policy Area' }
+			]}
+			onChange={onGroupByChange}
 		/>
-	{/if}
 
-	{#if groupBy === 'policy area'}
-		{#if scale === 'ratio'}
-			{@render keys(
-				'Baseline',
-				outcomeKeys.map((o) => ({
-					label: o.label,
-					line: o.line,
-					dimmed: anchor !== o.value,
-					pressed: anchor === o.value,
-					onclick: () => onAnchorChange(o.value)
-				})),
-				'swatch'
-			)}
+		{#if groupBy === 'policy area' && areaCounts.size > 0}
+			<PolicyAreaPicker {areaCounts} defaults={clotureDefaultGroups} {slots} {onSlotsChange} />
+		{/if}
+
+		{#if !(groupBy === 'policy area' && scale === 'ratio')}
+			<SegmentedControl
+				label="Majority Annotation"
+				ariaLabel="Party shown in the chart background"
+				value={bandControl}
+				options={bandControls}
+				onChange={onBandControlChange}
+			/>
+		{/if}
+
+		{#if groupBy === 'policy area'}
+			<SegmentedControl
+				label="Bars"
+				ariaLabel="Show bars as a share of votes or as raw counts"
+				value={scale}
+				options={clotureScales}
+				onChange={onScaleChange}
+			/>
+		{/if}
+	</div>
+	<div class="legend-row">
+		{#if groupBy === 'policy area'}
+			{#if scale === 'ratio'}
+				{@render keys(
+					'Baseline',
+					outcomeKeys.map((o) => ({
+						label: o.label,
+						line: o.line,
+						dimmed: anchor !== o.value,
+						pressed: anchor === o.value,
+						onclick: () => onAnchorChange(o.value)
+					})),
+					'swatch'
+				)}
+			{:else}
+				{@render keys(
+					'Outcomes',
+					outcomeKeys.map((o) => ({
+						label: o.label,
+						line: o.line,
+						dimmed: outcome !== null && outcome !== o.value,
+						pressed: outcome === o.value,
+						onclick: () => onOutcomeToggle(o.value)
+					})),
+					'swatch'
+				)}
+			{/if}
 		{:else}
 			{@render keys(
-				'Outcomes',
-				outcomeKeys.map((o) => ({
-					label: o.label,
-					line: o.line,
-					dimmed: outcome !== null && outcome !== o.value,
-					pressed: outcome === o.value,
-					onclick: () => onOutcomeToggle(o.value)
-				})),
-				'swatch'
+				'Lines',
+				clotureLines.map((l) => ({
+					label: l.label,
+					line: l.value,
+					dimmed: selectedLines.length > 0 && !selectedLines.includes(l.value),
+					pressed: selectedLines.includes(l.value),
+					onclick: () => onLineToggle(l.value)
+				}))
 			)}
 		{/if}
-		<SelectControl
-			id="scale-select"
-			label="Bars"
-			ariaLabel="Show bars as a share of votes or as raw counts"
-			value={scale}
-			options={clotureScales}
-			onChange={onScaleChange}
-		/>
-	{:else}
-		{@render keys(
-			'Lines',
-			clotureLines.map((l) => ({
-				label: l.label,
-				line: l.value,
-				dimmed: selectedLines.length > 0 && !selectedLines.includes(l.value),
-				pressed: selectedLines.includes(l.value),
-				onclick: () => onLineToggle(l.value)
-			}))
-		)}
-	{/if}
+	</div>
 </div>
 
 <style>
-	.legend {
-		display: flex;
-		flex-direction: row;
-		flex-wrap: wrap;
-		align-items: flex-end;
-		justify-content: flex-start;
-		gap: 0.75rem 1.5rem;
-		font-family: var(--font-body);
-		font-size: 0.7rem;
-		color: var(--color-text);
-	}
-
 	.control {
 		display: flex;
 		flex-direction: row;

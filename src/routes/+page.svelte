@@ -5,14 +5,12 @@
 	import { onMount } from 'svelte';
 	import { cubicOut } from 'svelte/easing';
 	import { slide } from 'svelte/transition';
-	import { preloadCsvs } from './data';
 
 	let dataViewVisible = $state(false);
 	let currentData = $state('');
 
 	const slideMs = 500;
 
-	onMount(preloadCsvs);
 
 	function dataViewToggle(dataType?: string) {
 		currentData = dataType || '';

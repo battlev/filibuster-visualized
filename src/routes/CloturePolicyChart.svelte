@@ -2,10 +2,8 @@
 	import * as d3 from 'd3';
 
 	import MajorityBands from './MajorityBands.svelte';
-	import { congressYear, type Party } from './shared';
+	import { axisTicks, congressYear, lastCongress, type Party } from './shared';
 	import {
-		congressTicks,
-		lastCongress,
 		lineColor,
 		outcomeLabel,
 		type ClotureOutcome,
@@ -62,7 +60,7 @@
 	);
 	const yTicks = $derived(isRatio ? [0, 0.25, 0.5, 0.75, 1] : y.ticks(4).filter(Number.isInteger));
 	const tickLabel = $derived(isRatio ? d3.format('.0%') : d3.format('d'));
-	const xTicks = $derived(congressTicks(firstTerm, lastCongress, x(1) - x(0)));
+	const xTicks = $derived(axisTicks(firstTerm, lastCongress, x(1) - x(0)));
 
 	const counts = $derived(
 		d3.rollup(

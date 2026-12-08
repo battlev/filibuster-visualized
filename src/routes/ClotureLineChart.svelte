@@ -4,8 +4,6 @@
 	import MajorityBands from './MajorityBands.svelte';
 	import {
 		clotureLines,
-		congressTicks,
-		lastCongress,
 		lineColor,
 		lineDash,
 		lineValue,
@@ -13,7 +11,7 @@
 		type ClotureType,
 		type CongressRow
 	} from './clotures';
-	import type { Party } from './shared';
+	import { axisTicks, lastCongress, type Party } from './shared';
 
 	let {
 		rows,
@@ -54,7 +52,7 @@
 
 	const yTicks = $derived(y.ticks(6));
 	const xTicks = $derived(
-		rows.length ? congressTicks(d3.min(rows, (d) => d.congress)!, lastCongress, x(1) - x(0)) : []
+		rows.length ? axisTicks(d3.min(rows, (d) => d.congress)!, lastCongress, x(1) - x(0)) : []
 	);
 
 	const paths = $derived(

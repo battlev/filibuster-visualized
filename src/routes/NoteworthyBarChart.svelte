@@ -12,7 +12,7 @@
 		interaction: SessionInteraction;
 	} = $props();
 
-	const margin = { top: 8, right: 12, bottom: 60, left: 52 };
+	const margin = { top: 26, right: 12, bottom: 10, left: 52 };
 
 	let width = $state(0);
 	let height = $state(0);
@@ -35,7 +35,13 @@
 	);
 
 	// skips year labels when bars are too narrow for each to have one
-	const labelEvery = $derived(Math.max(1, Math.ceil(14 / x.step())));
+	const labelEvery = $derived(Math.max(1, Math.ceil(34 / x.step())));
+	
+	// the last bar is always labeled, so skip any label crowding it
+	const isLabeled = (i: number) => {
+		const fromLast = sessions.length - 1 - i;
+		return fromLast === 0 || (i % labelEvery === 0 && fromLast >= labelEvery);
+	};
 </script>
 
 <div class="plot" bind:clientWidth={width} bind:clientHeight={height}>
@@ -58,20 +64,17 @@
 					height={baseline - y(s.speechHours!)}
 					{interaction}
 				/>
-				{#if i % labelEvery === 0}
+				{#if isLabeled(i)}
 					<text
-						class="tick"
-						transform="translate({x(s.id)! + x.bandwidth() / 2}, {baseline + 8}) rotate(-90)"
-						dy="0.35em"
-						text-anchor="end"
+						class="tick year"
+						x={x(s.id)! + x.bandwidth() / 2}
+						y={y(s.speechHours!) - 6}
+						text-anchor="middle"
 					>
 						{s.year}
 					</text>
 				{/if}
 			{/each}
-			<text class="axis-title" x={(margin.left + width - margin.right) / 2} y={height - 4}>
-				Speeches by Date
-			</text>
 		</svg>
 	{/if}
 </div>
@@ -98,6 +101,10 @@
 		font-family: 'Grostek Regular';
 		font-size: 12px;
 		fill: var(--color-heading);
+	}
+
+	.year {
+		font-size: 15px;
 	}
 
 	.axis-title {

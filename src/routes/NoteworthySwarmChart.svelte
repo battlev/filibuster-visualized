@@ -4,14 +4,15 @@
 	import MajorityBands from './MajorityBands.svelte';
 	import NoteworthyPoint from './NoteworthyPoint.svelte';
 	import {
-		paddedDateDomain,
+		yearDomain,
 		plotDate,
 		timeBands,
+		yearDate,
 		type NoteworthySession,
 		type SessionInteraction
 	} from './noteworthy';
 	import { placeSwarm } from './swarm';
-	import type { BandControl, Majorities } from './shared';
+	import { axisTicks, type BandControl, type Majorities } from './shared';
 
 	let {
 		sessions,
@@ -31,7 +32,7 @@
 		axisTitle?: boolean;
 	} = $props();
 
-	const margin = $derived({ top: 0, right: 12, bottom: axisTitle ? 50 : 4, left: 98 });
+	const margin = $derived({ top: 0, right: 20, bottom: axisTitle ? 50 : 4, left: 98 });
 	const radius = 7;
 	const spacing = radius * 2;
 
@@ -41,14 +42,23 @@
 	const baseline = $derived(Math.max(height - margin.bottom, margin.top));
 	const plotHeight = $derived(baseline - margin.top);
 
+	const years = $derived(yearDomain(sessions));
 	const time = $derived(
 		d3
 			.scaleTime()
-			.domain(paddedDateDomain(sessions))
+			.domain(years.map(yearDate))
 			.range([margin.left, width - margin.right])
 	);
-	const ticks = $derived(time.ticks(d3.timeYear.every(20)!));
-	const formatYear = d3.timeFormat('%Y');
+	const ticks = $derived.by(() => {
+		const [first, last] = years;
+		return axisTicks(
+			first,
+			last,
+			(width - margin.left - margin.right) / (last - first),
+			40,
+			[10, 20]
+		);
+	});
 
 	const present = $derived(categories.filter((c) => sessions.some((s) => category(s) === c)));
 	const rowHeight = $derived(plotHeight / Math.max(1, present.length));
@@ -72,11 +82,12 @@
 		<svg class="chart" {width} {height} role="group" aria-label="Swarm plot of noteworthy sessions">
 			<MajorityBands {...bands} top={margin.top} height={plotHeight} />
 
-			{#each ticks as t (t.getTime())}
-				<line class="grid" x1={time(t)} x2={time(t)} y1={margin.top} y2={baseline} />
+			{#each ticks as t (t)}
+				{@const tx = time(yearDate(t))}
+				<line class="grid" x1={tx} x2={tx} y1={margin.top} y2={baseline} />
 				{#if axisTitle}
-					<text class="tick" x={time(t)} y={baseline + 22} text-anchor="middle">
-						{formatYear(t)}
+					<text class="tick" x={tx} y={baseline + 22} text-anchor="middle">
+						{t}
 					</text>
 				{/if}
 			{/each}

@@ -77,6 +77,7 @@
 		</div>
 	{/if}
 	<svg
+		class:full={detailsVisible}
 		viewBox="0 {crop.current.y} {viewWidth} {crop.current.height}"
 		role="group"
 		aria-label="Filibuster history timeline"
@@ -206,7 +207,7 @@
 	/* ---------- Back button ---------- */
 	#back {
 		padding-top: 1rem;
-		margin-left: 5%;
+		margin: 0 0 0.75rem 5%;
 	}
 
 	#back-button {
@@ -216,7 +217,7 @@
 		cursor: pointer;
 		color: hsl(222, 17%, 31%);
 		font-family: 'Grostek Bold';
-		font-size: 0.7rem;
+		font-size: 0.9rem;
 		text-transform: uppercase;
 		transition: all 0.2s ease;
 	}
@@ -432,7 +433,7 @@
 			height: 140px;
 			y: -46px;
 		}
-		svg {
+		svg.full {
 			margin-top: -5vw;
 		}
 	}

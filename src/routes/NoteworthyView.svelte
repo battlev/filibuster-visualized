@@ -115,7 +115,7 @@
 		<SubplotGrid {panels} columns={1}>
 			{#snippet children(panel, axisTitle)}
 				<NoteworthySwarmChart
-					{sessions}
+					sessions={shown}
 					category={panel.category}
 					categories={panel.categories}
 					{majorities}
